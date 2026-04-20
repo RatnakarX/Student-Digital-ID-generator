@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Welcome Modal -->
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <div class="welcome-backdrop" id="welcomeBackdrop"></div>
+    <div class="welcome-modal native-cursor-zone" id="welcomeModal">
+      <div class="welcome-modal-glow"></div>
+      <div class="welcome-icon-wrap">
+        <div class="welcome-icon-circle">
+          <i data-lucide="graduation-cap" style="width:36px;height:36px;color:#fff"></i>
+        </div>
+      </div>
+      <h2 class="welcome-title">Welcome to Student Registration Portal</h2>
+      <p class="welcome-text">Complete all 5 steps — personal details, academic info, password creation, a quick math quiz, and receive your digital ID card.</p>
+      <div class="welcome-steps-preview">
+        <div class="welcome-step-pill"><i data-lucide="user" style="width:14px;height:14px"></i> Personal</div>
+        <div class="welcome-step-pill"><i data-lucide="book-open" style="width:14px;height:14px"></i> Academic</div>
+        <div class="welcome-step-pill"><i data-lucide="lock" style="width:14px;height:14px"></i> Password</div>
+        <div class="welcome-step-pill"><i data-lucide="brain" style="width:14px;height:14px"></i> Quiz</div>
+        <div class="welcome-step-pill"><i data-lucide="id-card" style="width:14px;height:14px"></i> ID Card</div>
+      </div>
+      <button class="welcome-btn" id="welcomeBtn">
+        Get Started <i data-lucide="arrow-right" style="width:18px;height:18px"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
+    <i data-lucide="sun" class="theme-icon sun-icon"></i>
+    <i data-lucide="moon" class="theme-icon moon-icon"></i>
+  </button>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <canvas id="trailCanvas"></canvas>
+
+  <!-- Animated Background -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-blob"></div>
+    <div class="bg-blob"></div>
+    <div class="bg-blob"></div>
+    <div class="bg-blob"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Main App -->
+  <div class="app-container">
+
+    <header class="app-header">
+      <div class="logo-icon" aria-hidden="true">
+        <i data-lucide="graduation-cap" style="width:28px;height:28px;color:#fff"></i>
+      </div>
+      <h1>Student Registration</h1>
+      <p>Complete each step to finalize your enrollment</p>
+    </header>
+
+    <nav class="progress-container" aria-label="Registration steps">
+      <div class="progress-steps">
+        <div class="progress-line-bg"></div>
+        <div class="progress-line-fill" id="progressFill"></div>
+        <div class="step-item active" data-step="0"><div class="step-circle">1</div><span class="step-label">Personal</span></div>
+        <div class="step-item" data-step="1"><div class="step-circle">2</div><span class="step-label">Academic</span></div>
+        <div class="step-item" data-step="2"><div class="step-circle">3</div><span class="step-label">Password</span></div>
+        <div class="step-item" data-step="3"><div class="step-circle">4</div><span class="step-label">Quiz</span></div>
+        <div class="step-item" data-step="4"><div class="step-circle">5</div><span class="step-label">Summary</span></div>
+      </div>
+    </nav>
+
+    <main class="glass-card" style="position:relative;">
+      <div class="step-success-overlay" id="successOverlay"><div class="checkmark-circle"><i data-lucide="check"></i></div></div>
+
+      <!-- TAB 1: Personal Information -->
+      <section class="tab-panel active" id="tab0" role="tabpanel" aria-label="Personal Information">
+        <h2 class="tab-title">Personal Information</h2>
+        <p class="tab-subtitle">Enter your basic details. All fields are required for verification.</p>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="fullName">Full Name <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="fullName" placeholder="John Michael Doe" autocomplete="name">
+              <i data-lucide="user" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="fullNameMsg"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="email" class="form-input" id="email" placeholder="john@example.com" autocomplete="email">
+              <i data-lucide="mail" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="emailMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="dob">Date of Birth <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="date" class="form-input" id="dob">
+              <i data-lucide="calendar" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="dobMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="age">Age <span style="color:var(--fg-muted);font-weight:400;text-transform:none;letter-spacing:0">(auto-calculated)</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="age" placeholder="—" readonly tabindex="-1" style="opacity:0.7;cursor:default;">
+              <i data-lucide="cake" class="input-icon"></i>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <select class="form-select" id="bloodGroup">
+                <option value="">Select</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+              </select>
+              <i data-lucide="droplets" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="bloodGroupMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="fatherName">Father's Name <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="fatherName" placeholder="Robert Doe">
+              <i data-lucide="user" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="fatherNameMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="motherName">Mother's Name <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="motherName" placeholder="Jane Doe">
+              <i data-lucide="user" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="motherNameMsg"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="phone">Phone Number <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="tel" class="form-input" id="phone" placeholder="9876543210" maxlength="15" autocomplete="tel">
+              <i data-lucide="phone" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="phoneMsg"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <div></div>
+          <button class="btn btn-primary" id="nextBtn0" disabled onclick="goToStep(1)">Continue <i data-lucide="arrow-right" style="width:18px;height:18px"></i></button>
+        </div>
+      </section>
+
+      <!-- TAB 2: Academic Information -->
+      <section class="tab-panel" id="tab1" role="tabpanel" aria-label="Academic Information">
+        <h2 class="tab-title">Academic Information</h2>
+        <p class="tab-subtitle">Provide your enrollment and academic performance details.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentId">Student ID <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="studentId" placeholder="STU-2024-001">
+              <i data-lucide="hash" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="studentIdMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="rollNumber">Roll Number <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="rollNumber" placeholder="2024-CS-042">
+              <i data-lucide="list-ordered" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="rollNumberMsg"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="universityName">University / Institute Name <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="text" class="form-input" id="universityName" placeholder="Parul University">
+              <i data-lucide="landmark" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="universityNameMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="department">Department <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <select class="form-select" id="department">
+                <option value="">Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Business Administration">Business Administration</option>
+                <option value="Biotechnology">Biotechnology</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Physics">Physics</option>
+              </select>
+              <i data-lucide="book-open" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="departmentMsg"></div>
+          </div>
+          <div class="form-group">
+            <label for="academicYear">Academic Year <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <select class="form-select" id="academicYear">
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+              <i data-lucide="calendar-range" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="academicYearMsg"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="cgpa">CGPA <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="number" class="form-input" id="cgpa" placeholder="8.5" min="0" max="10" step="0.01">
+              <i data-lucide="trending-up" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="cgpaMsg"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="profilePhoto">Profile Photo <span style="color:var(--fg-muted);font-weight:400;text-transform:none;letter-spacing:0">(optional — scenery shown if skipped)</span></label>
+            <div class="photo-upload-area" id="photoUploadArea">
+              <input type="file" id="profilePhoto" accept="image/*" style="display:none">
+              <div class="photo-upload-placeholder" id="photoPlaceholder">
+                <i data-lucide="camera" style="width:28px;height:28px;color:var(--fg-muted)"></i>
+                <span>Click to upload photo</span>
+              </div>
+              <img class="photo-upload-preview" id="photoPreview" src="" alt="Profile preview">
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goToStep(0)"><i data-lucide="arrow-left" style="width:18px;height:18px"></i> Back</button>
+          <button class="btn btn-primary" id="nextBtn1" disabled onclick="goToStep(2)">Continue <i data-lucide="arrow-right" style="width:18px;height:18px"></i></button>
+        </div>
+      </section>
+
+      <!-- TAB 3: Create Password -->
+      <section class="tab-panel" id="tab2" role="tabpanel" aria-label="Create Password">
+        <h2 class="tab-title">Create Password</h2>
+        <p class="tab-subtitle">Set a secure password for your student portal account.</p>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="password">Password <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="password" class="form-input" id="password" placeholder="Enter your password" autocomplete="new-password">
+              <i data-lucide="lock" class="input-icon"></i>
+            </div>
+            <div class="password-strength-bar"><div class="password-strength-fill" id="strengthFill"></div></div>
+            <div class="password-strength-label" id="strengthLabel"></div>
+          </div>
+          <div class="form-group full-width">
+            <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input type="password" class="form-input" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
+              <i data-lucide="lock" class="input-icon"></i>
+            </div>
+            <div class="validation-msg" id="confirmPasswordMsg"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goToStep(1)"><i data-lucide="arrow-left" style="width:18px;height:18px"></i> Back</button>
+          <button class="btn btn-primary" id="nextBtn2" disabled onclick="goToStep(3)">Continue <i data-lucide="arrow-right" style="width:18px;height:18px"></i></button>
+        </div>
+      </section>
+
+      <!-- TAB 4: Math Quiz -->
+      <section class="tab-panel" id="tab3" role="tabpanel" aria-label="Math Quiz">
+        <h2 class="tab-title">Quick Math Quiz</h2>
+        <p class="tab-subtitle">Answer 5 questions to verify your aptitude.</p>
+        <div class="quiz-header">
+          <div class="quiz-progress-text">Question <span id="quizCurrentQ">1</span> of <span id="quizTotalQ">5</span></div>
+          <div class="quiz-progress-text">Score: <span id="quizLiveScore">0</span></div>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+        <div class="quiz-question-container" id="quizContainer"></div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goToStep(2)"><i data-lucide="arrow-left" style="width:18px;height:18px"></i> Back</button>
+          <button class="btn btn-primary" id="nextBtn3" disabled onclick="goToStep(4)">View Summary <i data-lucide="arrow-right" style="width:18px;height:18px"></i></button>
+        </div>
+      </section>
+
+      <!-- TAB 5: Final Summary / ID Card -->
+      <section class="tab-panel" id="tab4" role="tabpanel" aria-label="Final Summary">
+        <h2 class="tab-title">Registration Complete</h2>
+        <p class="tab-subtitle">Your student profile has been created. Below is your digital ID card.</p>
+        <div class="id-card-container">
+          <div class="success-badge"><i data-lucide="check-circle" style="width:18px;height:18px"></i> Registration Complete</div>
+          <div class="quiz-score-badge"><i data-lucide="trophy" style="width:16px;height:16px"></i> Quiz Score: <span id="summaryQuizScore">0</span>/5</div>
+          <!-- ID Card wrapped for isolated printing -->
+          <div class="id-card-print-wrapper" id="idCardPrintWrapper">
+            <div class="id-card" id="idCard">
+              <div class="id-card-header">
+                <div>
+                  <div class="inst-name" id="cardUniversity">Greenfield University</div>
+                  <div class="inst-label">Student Identity Card</div>
+                </div>
+                <div class="logo-monogram">
+                  <div class="mono" id="cardMonogram">GF</div>
+                  <div class="est">EST. 1965</div>
+                </div>
+              </div>
+              <div class="id-card-body">
+                <div class="id-avatar">
+                  <img class="id-avatar-img" id="cardAvatar" src="" alt="Student photo" style="display:none;">
+                  <i data-lucide="user" class="id-avatar-fallback" id="cardAvatarFallback" style="width:40px;height:40px"></i>
+                </div>
+                <div class="id-details">
+                  <div class="id-name" id="cardName">—</div>
+                  <div class="id-detail-row"><span class="id-label">Age</span><span class="id-value" id="cardAge">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Student ID</span><span class="id-value" id="cardStudentId">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Department</span><span class="id-value" id="cardDepartment">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Year</span><span class="id-value" id="cardYear">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Roll No.</span><span class="id-value" id="cardRoll">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">CGPA</span><span class="id-value" id="cardCgpa">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Blood</span><span class="id-value" id="cardBlood">—</span></div>
+                  <div class="id-detail-row"><span class="id-label">Phone</span><span class="id-value" id="cardPhone">—</span></div>
+                </div>
+              </div>
+              <div class="id-card-footer">
+                <div class="id-num" id="cardIdNum">—</div>
+                <div class="id-date" id="cardDate">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goToStep(3)"><i data-lucide="arrow-left" style="width:18px;height:18px"></i> Back</button>
+          <button class="btn btn-print" onclick="printIdCard()"><i data-lucide="printer" style="width:18px;height:18px"></i> Print ID Card</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
